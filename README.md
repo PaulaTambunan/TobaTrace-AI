@@ -13,8 +13,8 @@ Milestone 1 dan validasi paket dokumen ekspor per lot dari Milestone 2.
 |---|---|---|
 | M1 (W02) | Selesai | Problem framing, PEAS, dan baseline pencarian rute UCS/A*. |
 | M2 (W04) | Selesai | Solver kendala dokumen EUDR berbasis CSP, dataset sintetis, tes, dan benchmark. |
-| M3 (W07) | Belum dikerjakan | Knowledge base dan vector search (ChromaDB). |
-| M4 (W11) | Belum dikerjakan | Pipeline AI agent (LLM, RAG, dan MCP). |
+| M3 (W07) | Selesai | Knowledge base dan vector search (ChromaDB). |
+| M4 (W11) | Selesai | Pipeline AI agent: LLM Gemini, RAG, dan alat MCP. |
 | M5 (W13) | Belum dikerjakan | Antarmuka web interaktif (Gradio). |
 
 ## Cakupan validasi dokumen
@@ -51,6 +51,7 @@ data/
   lots.csv             # lot dan tanggal validasi
   documents.csv        # dokumen sintetis
   labels.csv           # label kebenaran untuk evaluasi
+  tobatrace.db         # SQLite (3NF, PK/FK) hasil `python -m src.db`; dibaca server MCP
   template_data_riil/  # template header untuk data mitra
   reference/           # katalog aturan validasi resmi EU
 tests/                 # tes baseline, mesin CSP, solver, dan dataset
@@ -164,3 +165,91 @@ laporan tidak menjadi dependensi runtime.
 ## Lisensi
 
 Untuk keperluan akademik; lihat berkas [LICENSE](./LICENSE).
+
+## Milestone 3: Basis Pengetahuan Korpus & Vector Semantic Search
+
+### Komponen
+| Berkas | Fungsi |
+|---|---|
+| `data/corpus/*.txt` | Korpus 12 dokumen enterprise (10 SOP, 1 kebijakan retensi, 1 ringkasan EUDR), sekitar 3.000 kata |
+| `src/ingest.py` | Chunking rekursif berbasis kata dengan overlap, metadata per chunk, embedding, dan indeks ChromaDB persisten |
+| `src/chunk_analysis.py` | Sweep ukuran chunk dan overlap, mengukur jumlah chunk dan proporsi batas yang memotong kalimat |
+| `src/benchmark.py` | Skor cosine similarity, hit@1, MRR, dan evaluasi penolakan out-of-domain dengan sweep ambang |
+| `data/queries.json` | 11 kueri uji: 5 sinonim, 2 ambigu, 4 out-of-domain |
+| `tests/` | Tes chunking, metadata, regresi kehilangan token, dan metrik benchmark |
+
+### Metadata per chunk
+`doc_id`, `doc_title`, `doc_type` (SOP / kebijakan / regulasi), `sop_number`, `source`, `chunk`, `total_chunks`, `word_count`, `chunk_size`, `overlap`. Metadata ini dipakai untuk penyaringan (filter) dan pencarian hibrida pada milestone berikutnya.
+
+### Menjalankan
+```bash
+uv sync
+uv run python -m src.chunk_analysis   # sweep chunking, tanpa model (cepat)
+uv run python src/ingest.py           # bangun indeks ChromaDB di data/chroma_db
+uv run python src/benchmark.py        # skor kueri dan metrik ke data/benchmark_metrics.json
+uv run pytest -v
+```
+
+### Parameter
+- Model embedding: `paraphrase-multilingual-MiniLM-L12-v2` (dense, 384 dimensi, multibahasa)
+- Ukuran chunk 120 kata, overlap 20 kata, dipilih dari `data/chunk_analysis.csv`
+- Ambang penolakan out-of-domain: ditetapkan dari sweep di `data/benchmark_metrics.json`
+
+
+## Milestone 4: Pipeline AI Agent Enterprise (LLM + RAG + MCP)
+
+Agen ReAct (Thought -> Action -> Observation) memutuskan sendiri kapan membaca dokumen internal
+(RAG, ChromaDB M3) dan kapan memanggil alat bisnis (MCP: solver CSP M2 dan UCS M1).
+
+```text
+Pengguna -> ReActAgent (src/agent_core.py) -> GeminiLLM (src/llm_clients.py)
+                |-- search_knowledge_base -> Retriever (src/rag.py) -> ChromaDB (M3)
+                |-- alat MCP (stdio)      -> src/mcp_server.py -> solver CSP, dataset, UCS
+                '-- verifikasi sitasi     -> src/grounding.py
+```
+
+| Berkas | Fungsi |
+|---|---|
+| `src/mcp_server.py` | Server FastMCP, 5 alat read-only: `validate_lot`, `get_lot_documents`, `list_lots`, `check_document_validity`, `trace_document_dependency` |
+| `src/rag.py` | Retriever ChromaDB dengan ambang penolakan 0,45 dan `chunk_id` sebagai ID sitasi |
+| `src/agent_core.py` | Loop ReAct, toolbox gabungan MCP + RAG, penjaga loop, koreksi diri |
+| `src/grounding.py` | Verifikasi sitasi, penolakan aman, blok sumber terverifikasi |
+| `src/llm_clients.py` | Klien Gemini 2.5 Flash (`google-genai`), function calling manual, retry |
+| `src/offline.py` | Pengganti deterministik (embedder leksikal, LLM berskrip) untuk tes tanpa jaringan |
+| `src/chat_cli.py` | CLI percakapan |
+| `benchmarks/run_agent_scenarios.py` | Skenario uji + transkrip jejak penalaran (`--mode live` / `dry-run`) |
+| `benchmarks/mcp_fuzz.py` | Fuzzing argumen MCP + latensi |
+
+### Menjalankan
+```bash
+uv sync
+cp .env.example .env                  # isi GEMINI_API_KEY (Google AI Studio)
+uv run python src/ingest.py           # bangun indeks ChromaDB (M3), sekali saja
+uv run python -m src.chat_cli --trace # percakapan interaktif dengan jejak penalaran
+uv run python -m benchmarks.run_agent_scenarios --mode live --judge   # transkrip Gemini asli
+uv run python -m benchmarks.run_agent_scenarios --mode dry-run        # tanpa jaringan
+uv run python -m benchmarks.mcp_fuzz  # ketahanan server MCP
+uv run pytest -q                      # 164 tes, seluruhnya tanpa jaringan
+```
+
+### Catatan jujur tentang bukti
+* `docs/transcripts/dry-run/` dan `docs/agent_eval_dry-run.json` dihasilkan **LLM berskrip**
+  (bukan Gemini) dan embedder leksikal. Hanya alat MCP, RAG, dan solver yang nyata. Berkas ini
+  membuktikan sambungan mesin, bukan kualitas penalaran LLM.
+* Bukti kualitas LLM berasal dari `--mode live` (`docs/transcripts/live/`), yang membutuhkan
+  `GEMINI_API_KEY` dan model MiniLM.
+* Jangan commit `.env`. Setelah menambah dependensi, jalankan `uv lock` untuk memperbarui `uv.lock`.
+
+
+## Basis data SQLite (Milestone 4)
+
+Server MCP membaca data lewat SQL (`src/db.py`), bukan langsung dari CSV. Skema 3NF memiliki primary
+key, foreign key, dan CHECK constraint (format `lot_id`, status, `signed`, rentang `quality`).
+Berkas dibuka read-only. Bila `data/tobatrace.db` tidak ada, basis data dibangun di memori dari CSV.
+
+```bash
+uv run python -m src.db        # bangun ulang data/tobatrace.db dari CSV (jalankan bila CSV berubah)
+```
+
+Tes `tests/test_db.py` memastikan hasil jalur SQL identik dengan jalur CSV dan cocok dengan label
+untuk 300 lot. Untuk data operasional, ganti `load_dataset_sql` dengan koneksi ke basis data mitra.
