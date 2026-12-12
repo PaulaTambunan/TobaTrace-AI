@@ -37,9 +37,9 @@ def make(outcomes, **kw):
     return GeminiLLM(client=fc, **kw), fc.aio.models
 
 
-def test_default_model_is_gemini_25_flash():
+def test_default_model_is_gemini_35_flash_lite():
     llm, _ = make([])
-    assert llm.model == "gemini-2.5-flash"
+    assert llm.model == "gemini-3.5-flash-lite"
 
 
 def test_missing_api_key_gives_clear_error(monkeypatch):

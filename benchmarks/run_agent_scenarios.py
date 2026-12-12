@@ -1,7 +1,7 @@
 """Milestone 4: skenario uji agen + transkrip jejak penalaran (Thought-Action-Observation).
 
 Dua mode:
-  live     : Gemini 2.5 Flash asli + embedding MiniLM + indeks data/chroma_db (butuh GEMINI_API_KEY
+  live     : Gemini 3.5 Flash-Lite asli + embedding MiniLM + indeks data/chroma_db (butuh GEMINI_API_KEY
              dan `python src/ingest.py`). INI mode yang menghasilkan bukti untuk laporan.
   dry-run  : LLM berskrip + embedder leksikal, tanpa jaringan. Hanya memverifikasi bahwa seluruh
              mesin (loop ReAct, MCP stdio, RAG, penjaga sitasi) tersambung dengan benar. Jawaban

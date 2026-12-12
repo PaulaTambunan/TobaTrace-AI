@@ -1,7 +1,7 @@
 """Milestone 4: abstraksi klien LLM.
 
 Agen (src/agent_core.py) hanya bergantung pada tipe netral-penyedia di berkas ini, sehingga:
-* produksi memakai ``GeminiLLM`` (SDK resmi ``google-genai``, model Gemini 2.5 Flash);
+* produksi memakai ``GeminiLLM`` (SDK resmi ``google-genai``, model Gemini 3.5 Flash-Lite);
 * pengujian dan dry-run memakai ``ScriptedLLM`` (src/offline.py) tanpa jaringan.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Protocol
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def load_dotenv(path: str | Path = ".env") -> None:
@@ -72,7 +72,7 @@ class LLMClient(Protocol):
 
 # --------------------------------------------------------------------- Gemini
 class GeminiLLM:
-    """Klien Gemini 2.5 Flash dengan function calling manual (tanpa auto-call).
+    """Klien Gemini 3.5 Flash-Lite dengan function calling manual (tanpa auto-call).
 
     Pemanggilan tool dinonaktifkan dari mode otomatis SDK agar siklus
     Thought-Action-Observation dikendalikan dan dicatat oleh agen sendiri.
