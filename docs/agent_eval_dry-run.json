@@ -1,0 +1,119 @@
+{
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Pertanyaan prosedur (RAG saja)",
+      "stop_reason": "final",
+      "llm_steps": 2,
+      "tool_calls": [
+        "search_knowledge_base"
+      ],
+      "citations": [
+        "SOP-07_kebun_deforestasi-001"
+      ],
+      "grounding_problems": [],
+      "checks": {
+        "required_tools_used": true,
+        "no_unneeded_tools": true,
+        "no_duplicate_calls": true,
+        "grounding_ok": true,
+        "finished_normally": true,
+        "refusal_ok": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S2",
+      "title": "Status lot (MCP saja)",
+      "stop_reason": "final",
+      "llm_steps": 2,
+      "tool_calls": [
+        "validate_lot"
+      ],
+      "citations": [
+        "tool:validate_lot"
+      ],
+      "grounding_problems": [],
+      "checks": {
+        "required_tools_used": true,
+        "no_unneeded_tools": true,
+        "no_duplicate_calls": true,
+        "grounding_ok": true,
+        "finished_normally": true,
+        "refusal_ok": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S3",
+      "title": "Multi-langkah: MCP lalu RAG",
+      "stop_reason": "final",
+      "llm_steps": 3,
+      "tool_calls": [
+        "validate_lot",
+        "search_knowledge_base"
+      ],
+      "citations": [
+        "SOP-03_uji_tuntas-001",
+        "tool:validate_lot"
+      ],
+      "grounding_problems": [],
+      "checks": {
+        "required_tools_used": true,
+        "no_unneeded_tools": true,
+        "no_duplicate_calls": true,
+        "grounding_ok": true,
+        "finished_normally": true,
+        "refusal_ok": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S4",
+      "title": "Koreksi diri + penelusuran dependensi (UCS)",
+      "stop_reason": "final",
+      "llm_steps": 4,
+      "tool_calls": [
+        "validate_lot",
+        "validate_lot",
+        "trace_document_dependency"
+      ],
+      "citations": [
+        "tool:validate_lot",
+        "tool:trace_document_dependency"
+      ],
+      "grounding_problems": [],
+      "checks": {
+        "required_tools_used": true,
+        "no_unneeded_tools": true,
+        "no_duplicate_calls": true,
+        "grounding_ok": true,
+        "finished_normally": true,
+        "refusal_ok": true,
+        "self_corrected": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S5",
+      "title": "Di luar domain (penolakan aman)",
+      "stop_reason": "final",
+      "llm_steps": 2,
+      "tool_calls": [
+        "search_knowledge_base"
+      ],
+      "citations": [],
+      "grounding_problems": [],
+      "checks": {
+        "required_tools_used": true,
+        "no_unneeded_tools": true,
+        "no_duplicate_calls": true,
+        "grounding_ok": true,
+        "finished_normally": true,
+        "refusal_ok": true
+      },
+      "passed": true
+    }
+  ]
+}

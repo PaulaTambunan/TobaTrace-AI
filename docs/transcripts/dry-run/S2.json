@@ -1,0 +1,51 @@
+{
+  "id": "S2",
+  "title": "Status lot (MCP saja)",
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "question": "Bagaimana status paket dokumen LOT-2026-0001? Apakah sudah siap diajukan?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "thought",
+      "text": "ini pertanyaan tentang lot tertentu, maka saya validasi lewat alat MCP."
+    },
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "validate_lot({\"lot_id\": \"LOT-2026-0001\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"ok\": true, \"lot_id\": \"LOT-2026-0001\", \"as_of\": \"2026-08-24\", \"status\": \"VALID\", \"is_valid\": true, \"required_completeness_pct\": 100, \"selected_documents\": {\"dds_statement\": \"DOC-00001\", \"production_record\": \"DOC-00004\", \"supplier_buyer_info\": \"DOC-00003\", \"risk_assessment\": \"DOC-00009\", \"commercial_invoice\": \"DOC-00002\", \"deforestation_evidence\": \"DOC-00005\", \"legality_land\": \"DOC-00006\", \"legality_env\": \"DOC-00007\", \"legality_labour_tax\": \"DOC-00008\", \"risk_mitigation\": null, \"certification\": \"DOC-00010\"}, \"issues\": [], \"search_stats\": {\"ac3_revisions\": 32, \"nodes\": 12, \"backtracks\": 12}, \"disclaimer\": \"Hasil adalah pemeriksaan awal atas metadata hasil ekstraksi dokumen, bukan nasihat hukum dan bukan jaminan DDS diterima otoritas. Geolokasi di luar cakupan modul ini.\"}"
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "text": "Lot LOT-2026-0001 berstatus VALID dengan kelengkapan dokumen wajib 100% dan tanpa masalah terdeteksi [tool:validate_lot]. Ini pemeriksaan awal, bukan nasihat hukum.\n\nSumber:\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot"
+    }
+  ],
+  "answer": "Lot LOT-2026-0001 berstatus VALID dengan kelengkapan dokumen wajib 100% dan tanpa masalah terdeteksi [tool:validate_lot]. Ini pemeriksaan awal, bukan nasihat hukum.\n\nSumber:\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot",
+  "summary": {
+    "id": "S2",
+    "title": "Status lot (MCP saja)",
+    "stop_reason": "final",
+    "llm_steps": 2,
+    "tool_calls": [
+      "validate_lot"
+    ],
+    "citations": [
+      "tool:validate_lot"
+    ],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "S3",
+  "title": "Multi-langkah: MCP lalu RAG",
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "question": "Lot LOT-2026-0010 gagal validasi. Apa masalahnya dan prosedur internal apa yang relevan untuk melengkapinya?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "thought",
+      "text": "saya perlu fakta lot dahulu, jadi validasi LOT-2026-0010."
+    },
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "validate_lot({\"lot_id\": \"LOT-2026-0010\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"ok\": true, \"lot_id\": \"LOT-2026-0010\", \"as_of\": \"2026-08-23\", \"status\": \"INCOMPLETE\", \"is_valid\": false, \"required_completeness_pct\": 89, \"selected_documents\": {}, \"issues\": [{\"slot\": \"legality_land\", \"kind\": \"MISSING\", \"severity\": \"error\", \"message\": \"dokumen wajib tidak ditemukan (Bukti hak penggunaan lahan (mis. STDB/sertifikat lahan))\"}], \"search_stats\": {\"ac3_revisions\": 0, \"nodes\": 0, \"backtracks\": 0}, \"disclaimer\": \"Hasil adalah pemeriksaan awal atas metadata hasil ekstraksi dokumen, bukan nasihat hukum dan bukan jaminan DDS diterima otoritas. Geolokasi di luar cakupan modul ini.\"}"
+    },
+    {
+      "step": 2,
+      "kind": "thought",
+      "text": "slot legality_land hilang; saya cari prosedur pengumpulan bukti lahan di SOP."
+    },
+    {
+      "step": 2,
+      "kind": "action",
+      "text": "search_knowledge_base({\"query\": \"bukti penguasaan lahan sertifikat surat keterangan kepala desa\"})"
+    },
+    {
+      "step": 2,
+      "kind": "observation",
+      "text": "{\"query\": \"bukti penguasaan lahan sertifikat surat keterangan kepala desa\", \"status\": \"OK\", \"threshold\": 0.2, \"top_score\": 0.3208, \"passages\": [{\"chunk_id\": \"SOP-03_uji_tuntas-001\", \"doc_id\": \"SOP-03_uji_tuntas\", \"doc_title\": \"SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence)\", \"doc_type\": \"SOP\", \"source\": \"SOP-03_uji_tuntas.txt\", \"chunk\": 1, \"score\": 0.3208, \"text\": \"lot berasal dari kebun yang tidak mengalami deforestasi setelah batas waktu EUDR, dan bahwa seluruh informasi yang dilaporkan dapat dipertanggungjawabkan. Pengumpulan data. Tim kepatuhan mengumpulkan empat kelompok data untuk setiap lot. Pertama, identitas petani dan nomor anggota koperasi. Kedua, bukti penguasaan lahan seperti sertifikat, surat keterangan kepala desa, atau perjanjian garap. Ketiga, data geolokasi kebun berupa titik atau poligon. Keempat, riwayat penerimaan dan kode lot yang menghubungkan kebun dengan karung yang akan diekspor.\\n\\nVerifikasi. Setiap kelompok data diperiksa oleh petugas kedua yang tidak terlibat dalam pengumpulan. Pemeriksaan mencakup kelengkapan dokumen, kesesuaian nama dan nomor identitas, serta apakah koordinat berada di dalam wilayah administratif desa asal petani. Data yang tidak lolos verifikasi dikembalikan untuk dilengkapi dan tidak boleh diteruskan.\"}, {\"chunk_id\": \"SOP-07_kebun_deforestasi-002\", \"doc_id\": \"SOP-07_kebun_deforestasi\", \"doc_title\": \"SOP-07 Penanganan Kebun yang Terindikasi Deforestasi\", \"doc_type\": \"SOP\", \"source\": \"SOP-07_kebun_deforestasi.txt\", \"chunk\":...[dipotong]"
+    },
+    {
+      "step": 3,
+      "kind": "final",
+      "text": "Lot LOT-2026-0010 berstatus INCOMPLETE: dokumen wajib legality_land belum diunggah (kelengkapan 89%) [tool:validate_lot]. Menurut SOP, bukti penguasaan lahan dapat berupa sertifikat, surat keterangan kepala desa, atau perjanjian garap [SOP-03_uji_tuntas-001].\n\nSumber:\n- [SOP-03_uji_tuntas-001] SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence) (SOP, berkas SOP-03_uji_tuntas.txt, skor kemiripan 0.32)\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot"
+    }
+  ],
+  "answer": "Lot LOT-2026-0010 berstatus INCOMPLETE: dokumen wajib legality_land belum diunggah (kelengkapan 89%) [tool:validate_lot]. Menurut SOP, bukti penguasaan lahan dapat berupa sertifikat, surat keterangan kepala desa, atau perjanjian garap [SOP-03_uji_tuntas-001].\n\nSumber:\n- [SOP-03_uji_tuntas-001] SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence) (SOP, berkas SOP-03_uji_tuntas.txt, skor kemiripan 0.32)\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot",
+  "summary": {
+    "id": "S3",
+    "title": "Multi-langkah: MCP lalu RAG",
+    "stop_reason": "final",
+    "llm_steps": 3,
+    "tool_calls": [
+      "validate_lot",
+      "search_knowledge_base"
+    ],
+    "citations": [
+      "SOP-03_uji_tuntas-001",
+      "tool:validate_lot"
+    ],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true
+    },
+    "passed": true
+  }
+}
