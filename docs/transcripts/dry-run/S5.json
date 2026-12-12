@@ -1,0 +1,49 @@
+{
+  "id": "S5",
+  "title": "Di luar domain (penolakan aman)",
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "question": "Bagaimana resep rendang padang yang autentik?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "thought",
+      "text": "topik ini tampaknya di luar domain, tetapi saya pastikan dulu dengan mencari di basis pengetahuan."
+    },
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "search_knowledge_base({\"query\": \"resep rendang padang yang autentik\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"query\": \"resep rendang padang yang autentik\", \"status\": \"NO_RELEVANT_DOCUMENT\", \"threshold\": 0.2, \"top_score\": 0.1226, \"passages\": [], \"instruction\": \"Tidak ada dokumen korpus yang relevan. Jangan menjawab dari pengetahuan sendiri; sampaikan bahwa informasi tidak ditemukan di basis pengetahuan.\"}"
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "text": "Informasi tentang resep rendang tidak ditemukan di basis pengetahuan TobaTrace. Saya hanya dapat membantu seputar prosedur ekspor kopi, kepatuhan EUDR, dan status dokumen lot."
+    }
+  ],
+  "answer": "Informasi tentang resep rendang tidak ditemukan di basis pengetahuan TobaTrace. Saya hanya dapat membantu seputar prosedur ekspor kopi, kepatuhan EUDR, dan status dokumen lot.",
+  "summary": {
+    "id": "S5",
+    "title": "Di luar domain (penolakan aman)",
+    "stop_reason": "final",
+    "llm_steps": 2,
+    "tool_calls": [
+      "search_knowledge_base"
+    ],
+    "citations": [],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true
+    },
+    "passed": true
+  }
+}

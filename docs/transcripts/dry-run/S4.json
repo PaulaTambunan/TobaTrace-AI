@@ -1,0 +1,85 @@
+{
+  "id": "S4",
+  "title": "Koreksi diri + penelusuran dependensi (UCS)",
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "question": "Tolong periksa lot 2026-0031 dan jelaskan dokumen mana yang saling bertentangan.",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "thought",
+      "text": "saya validasi lot yang disebut pengguna."
+    },
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "validate_lot({\"lot_id\": \"2026-0031\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"ok\": false, \"error_code\": \"INVALID_ARGUMENTS\", \"message\": \"1 validation error for call[validate_lot] lot_id String should match pattern '^LOT-[0-9]{4}-[0-9]{4}$' [type=string_pattern_mismatch, input_value='2026-0031', input_type=str]\", \"hint\": \"Perbaiki argumen agar sesuai skema alat, lalu panggil ulang.\"}"
+    },
+    {
+      "step": 2,
+      "kind": "thought",
+      "text": "alat menolak format ID; format yang benar LOT-TAHUN-NOMOR, jadi saya ulangi dengan LOT-2026-0031."
+    },
+    {
+      "step": 2,
+      "kind": "action",
+      "text": "validate_lot({\"lot_id\": \"LOT-2026-0031\"})"
+    },
+    {
+      "step": 2,
+      "kind": "observation",
+      "text": "{\"ok\": true, \"lot_id\": \"LOT-2026-0031\", \"as_of\": \"2026-08-27\", \"status\": \"INCONSISTENT\", \"is_valid\": false, \"required_completeness_pct\": 100, \"selected_documents\": {}, \"issues\": [{\"slot\": \"production_record\", \"kind\": \"INCONSISTENT\", \"severity\": \"error\", \"message\": \"tidak ada dokumen 'production_record' yang konsisten dengan 'dds_statement' (batasan: neraca_massa_produksi>=ekspor)\"}], \"search_stats\": {\"ac3_revisions\": 9, \"nodes\": 0, \"backtracks\": 0}, \"disclaimer\": \"Hasil adalah pemeriksaan awal atas metadata hasil ekstraksi dokumen, bukan nasihat hukum dan bukan jaminan DDS diterima otoritas. Geolokasi di luar cakupan modul ini.\"}"
+    },
+    {
+      "step": 3,
+      "kind": "thought",
+      "text": "lot INCONSISTENT; saya telusuri keterkaitan production_record dengan dds_statement untuk menjelaskan penyebabnya."
+    },
+    {
+      "step": 3,
+      "kind": "action",
+      "text": "trace_document_dependency({\"from_slot\": \"production_record\", \"to_slot\": \"dds_statement\"})"
+    },
+    {
+      "step": 3,
+      "kind": "observation",
+      "text": "{\"ok\": true, \"algorithm\": \"UCS\", \"from\": \"production_record\", \"to\": \"dds_statement\", \"path\": [\"production_record\", \"dds_statement\"], \"total_cost\": 1.0, \"nodes_expanded\": 2, \"hops\": [{\"from\": \"production_record\", \"to\": \"dds_statement\", \"constraints\": [\"negara_produksi_sama\", \"neraca_massa_produksi>=ekspor\", \"produksi_sebelum_dds\"]}]}"
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "text": "Lot LOT-2026-0031 berstatus INCONSISTENT [tool:validate_lot]. tidak ada dokumen 'production_record' yang konsisten dengan 'dds_statement' (batasan: neraca_massa_produksi>=ekspor) [tool:validate_lot]. Dokumen production_record terhubung ke dds_statement lewat batasan: negara_produksi_sama, neraca_massa_produksi>=ekspor, produksi_sebelum_dds [tool:trace_document_dependency].\n\nSumber:\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot\n- [tool:trace_document_dependency] hasil pemanggilan alat MCP trace_document_dependency"
+    }
+  ],
+  "answer": "Lot LOT-2026-0031 berstatus INCONSISTENT [tool:validate_lot]. tidak ada dokumen 'production_record' yang konsisten dengan 'dds_statement' (batasan: neraca_massa_produksi>=ekspor) [tool:validate_lot]. Dokumen production_record terhubung ke dds_statement lewat batasan: negara_produksi_sama, neraca_massa_produksi>=ekspor, produksi_sebelum_dds [tool:trace_document_dependency].\n\nSumber:\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot\n- [tool:trace_document_dependency] hasil pemanggilan alat MCP trace_document_dependency",
+  "summary": {
+    "id": "S4",
+    "title": "Koreksi diri + penelusuran dependensi (UCS)",
+    "stop_reason": "final",
+    "llm_steps": 4,
+    "tool_calls": [
+      "validate_lot",
+      "validate_lot",
+      "trace_document_dependency"
+    ],
+    "citations": [
+      "tool:validate_lot",
+      "tool:trace_document_dependency"
+    ],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true,
+      "self_corrected": true
+    },
+    "passed": true
+  }
+}

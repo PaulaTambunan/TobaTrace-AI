@@ -1,0 +1,57 @@
+{
+  "tools": {
+    "validate_lot": {
+      "total": 31,
+      "OK": 1,
+      "SCHEMA_REJECT": 28,
+      "TOOL_ERROR": 2
+    },
+    "get_lot_documents": {
+      "total": 31,
+      "OK": 1,
+      "SCHEMA_REJECT": 28,
+      "TOOL_ERROR": 2
+    },
+    "check_document_validity": {
+      "total": 59,
+      "OK": 3,
+      "SCHEMA_REJECT": 54,
+      "TOOL_ERROR": 2
+    },
+    "list_lots": {
+      "total": 59,
+      "OK": 5,
+      "SCHEMA_REJECT": 54
+    },
+    "trace_document_dependency": {
+      "total": 59,
+      "OK": 1,
+      "SCHEMA_REJECT": 58
+    }
+  },
+  "latency_ms": {
+    "validate_lot": {
+      "median": 2.55,
+      "p95": 2.73
+    },
+    "get_lot_documents": {
+      "median": 2.3,
+      "p95": 2.51
+    },
+    "check_document_validity": {
+      "median": 2.19,
+      "p95": 2.98
+    },
+    "list_lots": {
+      "median": 2.2,
+      "p95": 2.51
+    },
+    "trace_document_dependency": {
+      "median": 2.16,
+      "p95": 2.35
+    }
+  },
+  "server_alive_after_fuzz": true,
+  "total_cases": 239,
+  "total_crash": 0
+}

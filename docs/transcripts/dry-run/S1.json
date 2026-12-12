@@ -1,0 +1,51 @@
+{
+  "id": "S1",
+  "title": "Pertanyaan prosedur (RAG saja)",
+  "mode": "DRY-RUN: LLM BERSKRIP (jawaban dan Thought ditulis skrip, bukan dihasilkan LLM) + embedder leksikal (ambang 0.2); alat MCP, RAG, dan solver NYATA",
+  "question": "Apa yang harus dilakukan koperasi jika sebuah kebun terindikasi mengalami deforestasi?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "thought",
+      "text": "ini pertanyaan prosedur internal, jadi saya cari di basis pengetahuan (SOP)."
+    },
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "search_knowledge_base({\"query\": \"penanganan kebun terindikasi deforestasi lot ditahan karantina\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"query\": \"penanganan kebun terindikasi deforestasi lot ditahan karantina\", \"status\": \"OK\", \"threshold\": 0.2, \"top_score\": 0.3743, \"passages\": [{\"chunk_id\": \"SOP-07_kebun_deforestasi-000\", \"doc_id\": \"SOP-07_kebun_deforestasi\", \"doc_title\": \"SOP-07 Penanganan Kebun yang Terindikasi Deforestasi\", \"doc_type\": \"SOP\", \"source\": \"SOP-07_kebun_deforestasi.txt\", \"chunk\": 0, \"score\": 0.3743, \"text\": \"SOP-07 Penanganan Kebun yang Terindikasi Deforestasi\\n\\nJika hasil pemeriksaan citra satelit menunjukkan kebun berada di area yang mengalami deforestasi setelah batas waktu yang ditentukan, kebun tersebut dinyatakan tidak memenuhi syarat. Lot dari kebun itu dipisahkan dan tidak boleh dicampur dengan lot lain. Koordinator kepatuhan menyusun laporan dan menghubungi petani untuk klarifikasi sebelum keputusan final.\\n\\nTujuan dan ruang lingkup. SOP ini mengatur tindakan yang diambil ketika data pemantauan menunjukkan bahwa sebuah kebun pemasok berada di area yang mengalami deforestasi atau degradasi hutan setelah batas waktu EUDR. Tujuannya adalah mencegah lot dari kebun tersebut masuk rantai ekspor sambil memberi kesempatan kepada petani untuk memberikan klarifikasi.\"}, {\"chunk_id\": \"SOP-07_kebun_deforestasi-001\", \"doc_id\": \"SOP-07_kebun_deforestasi\", \"doc_title\": \"SOP-07 Penanganan Kebun yang Terindikasi Deforestasi\", \"doc_type\": \"SOP\", \"source\": \"SOP-07_kebun_deforestasi.txt\", \"chunk\": 1, \"score\": 0.3403, \"text\": \"waktu EUDR. Tujuannya adalah mencegah lot dari kebun tersebut masuk rantai e...[dipotong]"
+    },
+    {
+      "step": 2,
+      "kind": "final",
+      "text": "Prosedur yang harus dijalankan: Seluruh lot dari kebun tersebut langsung ditahan di gudang dan diberi status karantina [SOP-07_kebun_deforestasi-001]. Koordinator kepatuhan menghubungi petani dalam waktu tiga hari kerja untuk klarifikasi [SOP-07_kebun_deforestasi-001].\n\nSumber:\n- [SOP-07_kebun_deforestasi-001] SOP-07 Penanganan Kebun yang Terindikasi Deforestasi (SOP, berkas SOP-07_kebun_deforestasi.txt, skor kemiripan 0.34)"
+    }
+  ],
+  "answer": "Prosedur yang harus dijalankan: Seluruh lot dari kebun tersebut langsung ditahan di gudang dan diberi status karantina [SOP-07_kebun_deforestasi-001]. Koordinator kepatuhan menghubungi petani dalam waktu tiga hari kerja untuk klarifikasi [SOP-07_kebun_deforestasi-001].\n\nSumber:\n- [SOP-07_kebun_deforestasi-001] SOP-07 Penanganan Kebun yang Terindikasi Deforestasi (SOP, berkas SOP-07_kebun_deforestasi.txt, skor kemiripan 0.34)",
+  "summary": {
+    "id": "S1",
+    "title": "Pertanyaan prosedur (RAG saja)",
+    "stop_reason": "final",
+    "llm_steps": 2,
+    "tool_calls": [
+      "search_knowledge_base"
+    ],
+    "citations": [
+      "SOP-07_kebun_deforestasi-001"
+    ],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true
+    },
+    "passed": true
+  }
+}
