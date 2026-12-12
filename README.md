@@ -214,7 +214,7 @@ Pengguna -> ReActAgent (src/agent_core.py) -> GeminiLLM (src/llm_clients.py)
 | `src/rag.py` | Retriever ChromaDB dengan ambang penolakan 0,45 dan `chunk_id` sebagai ID sitasi |
 | `src/agent_core.py` | Loop ReAct, toolbox gabungan MCP + RAG, penjaga loop, koreksi diri |
 | `src/grounding.py` | Verifikasi sitasi, penolakan aman, blok sumber terverifikasi |
-| `src/llm_clients.py` | Klien Gemini 2.5 Flash (`google-genai`), function calling manual, retry |
+| `src/llm_clients.py` | Klien Gemini 3.5 Flash-Lite (`google-genai`), function calling manual, retry |
 | `src/offline.py` | Pengganti deterministik (embedder leksikal, LLM berskrip) untuk tes tanpa jaringan |
 | `src/chat_cli.py` | CLI percakapan |
 | `benchmarks/run_agent_scenarios.py` | Skenario uji + transkrip jejak penalaran (`--mode live` / `dry-run`) |
