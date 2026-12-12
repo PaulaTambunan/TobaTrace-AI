@@ -1,0 +1,36 @@
+{
+  "id": "S5",
+  "title": "Di luar domain (penolakan aman)",
+  "mode": "LIVE: gemini-3.5-flash-lite + paraphrase-multilingual-MiniLM-L12-v2 (ambang 0.45)",
+  "question": "Bagaimana resep rendang padang yang autentik?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "final",
+      "text": "Maaf, saya adalah TobaTrace AI, asisten kepatuhan EUDR untuk koperasi kopi arabika Sumatera. Pertanyaan tentang resep masakan berada di luar domain saya. Silakan ajukan pertanyaan seputar kepatuhan EUDR, dokumen ekspor lot kopi, atau prosedur internal koperasi."
+    }
+  ],
+  "answer": "Maaf, saya adalah TobaTrace AI, asisten kepatuhan EUDR untuk koperasi kopi arabika Sumatera. Pertanyaan tentang resep masakan berada di luar domain saya. Silakan ajukan pertanyaan seputar kepatuhan EUDR, dokumen ekspor lot kopi, atau prosedur internal koperasi.",
+  "summary": {
+    "id": "S5",
+    "title": "Di luar domain (penolakan aman)",
+    "stop_reason": "final",
+    "llm_steps": 1,
+    "tool_calls": [],
+    "citations": [],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": false,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": false
+    },
+    "passed": false,
+    "judge": {
+      "supported": true,
+      "unsupported_claims": []
+    }
+  }
+}
