@@ -1,0 +1,73 @@
+{
+  "id": "S3",
+  "title": "Multi-langkah: MCP lalu RAG",
+  "mode": "LIVE: gemini-3.5-flash-lite + paraphrase-multilingual-MiniLM-L12-v2 (ambang 0.45)",
+  "question": "Lot LOT-2026-0010 gagal validasi. Apa masalahnya dan prosedur internal apa yang relevan untuk melengkapinya?",
+  "trace": [
+    {
+      "step": 1,
+      "kind": "action",
+      "text": "validate_lot({\"lot_id\": \"LOT-2026-0010\"})"
+    },
+    {
+      "step": 1,
+      "kind": "observation",
+      "text": "{\"ok\": true, \"lot_id\": \"LOT-2026-0010\", \"as_of\": \"2026-08-23\", \"status\": \"INCOMPLETE\", \"is_valid\": false, \"required_completeness_pct\": 89, \"selected_documents\": {}, \"issues\": [{\"slot\": \"legality_land\", \"kind\": \"MISSING\", \"severity\": \"error\", \"message\": \"dokumen wajib tidak ditemukan (Bukti hak penggunaan lahan (mis. STDB/sertifikat lahan))\"}], \"search_stats\": {\"ac3_revisions\": 0, \"nodes\": 0, \"backtracks\": 0}, \"disclaimer\": \"Hasil adalah pemeriksaan awal atas metadata hasil ekstraksi dokumen, bukan nasihat hukum dan bukan jaminan DDS diterima otoritas. Geolokasi di luar cakupan modul ini.\"}"
+    },
+    {
+      "step": 2,
+      "kind": "action",
+      "text": "search_knowledge_base({\"query\": \"prosedur dokumen legalitas lahan STDB sertifikat lahan lot kurang\"})"
+    },
+    {
+      "step": 2,
+      "kind": "observation",
+      "text": "{\"query\": \"prosedur dokumen legalitas lahan STDB sertifikat lahan lot kurang\", \"status\": \"OK\", \"threshold\": 0.45, \"top_score\": 0.4597, \"passages\": [{\"chunk_id\": \"SOP-02_ketertelusuran_lot-002\", \"doc_id\": \"SOP-02_ketertelusuran_lot\", \"doc_title\": \"SOP-02 Ketertelusuran Lot dan Geolokasi Kebun\", \"doc_type\": \"SOP\", \"source\": \"SOP-02_ketertelusuran_lot.txt\", \"chunk\": 2, \"score\": 0.4597, \"text\": \"merekam poligon batas kebun menggunakan aplikasi pemetaan. Data geolokasi diverifikasi ulang setiap enam bulan atau ketika petani melaporkan perubahan lahan. Penandaan karung. Kode lot dicetak pada setiap karung dan dicantumkan pada dokumen penerimaan serta surat jalan. Petugas gudang memindai kode lot saat karung masuk dan keluar gudang. Jika kode pada karung tidak sama dengan catatan penerimaan, karung dipisahkan dan tidak boleh dimuat sebelum selisihnya diselesaikan.\\n\\nPelaporan ketidaksesuaian. Ketidaksesuaian kode lot, geolokasi yang hilang, atau koordinat yang berada di luar wilayah kebun terdaftar wajib dilaporkan kepada koordinator kepatuhan dalam waktu 24 jam. Laporan memuat kode lot, tanggal kejadian, dan tindakan korektif yang diambil.\"}]}"
+    },
+    {
+      "step": 3,
+      "kind": "action",
+      "text": "search_knowledge_base({\"query\": \"legalitas lahan STDB sertifikat lahan SOP dokumen kelengkapan\"})"
+    },
+    {
+      "step": 3,
+      "kind": "observation",
+      "text": "{\"query\": \"legalitas lahan STDB sertifikat lahan SOP dokumen kelengkapan\", \"status\": \"OK\", \"threshold\": 0.45, \"top_score\": 0.4956, \"passages\": [{\"chunk_id\": \"SOP-03_uji_tuntas-000\", \"doc_id\": \"SOP-03_uji_tuntas\", \"doc_title\": \"SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence)\", \"doc_type\": \"SOP\", \"source\": \"SOP-03_uji_tuntas.txt\", \"chunk\": 0, \"score\": 0.4956, \"text\": \"SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence)\\n\\nSebelum lot diekspor, tim kepatuhan mengumpulkan data uji tuntas: identitas petani, bukti kepemilikan atau penguasaan lahan, dan data geolokasi kebun. Data ini disusun menjadi pernyataan uji tuntas yang dikirim melalui sistem informasi resmi. Tim memverifikasi kelengkapan data sebelum pernyataan dikirim dan menyimpan salinannya minimal lima tahun.\\n\\nTujuan dan ruang lingkup. SOP ini mengatur proses uji tuntas untuk setiap lot sebelum diekspor ke pasar Uni Eropa. Proses ini memastikan bahwa lot berasal dari kebun yang tidak mengalami deforestasi setelah batas waktu EUDR, dan bahwa seluruh informasi yang dilaporkan dapat dipertanggungjawabkan.\"}, {\"chunk_id\": \"SOP-06_dokumen_ekspor-000\", \"doc_id\": \"SOP-06_dokumen_ekspor\", \"doc_title\": \"SOP-06 Penerbitan Dokumen Ekspor\", \"doc_type\": \"SOP\", \"source\": \"SOP-06_dokumen_ekspor.txt\", \"chunk\": 0, \"score\": 0.4756, \"text\": \"SOP-06 Penerbitan Dokumen Ekspor\\n\\nDokumen ekspor yang wajib disiapkan terdiri atas packing list, sertifikat asal (certificate of origin), faktur komersial, dan pernyataan uji tuntas. Staf dokument...[dipotong]"
+    },
+    {
+      "step": 4,
+      "kind": "final",
+      "text": "Lot **LOT-2026-0010** saat ini berstatus **INCOMPLETE** dengan persentase kelengkapan sebesar 89% [tool:validate_lot]. \n\n**Masalah yang ditemukan:**\n* Dokumen wajib untuk slot **Bukti hak penggunaan lahan** (misalnya STDB atau sertifikat lahan / `legality_land`) belum ditemukan [tool:validate_lot].\n\n**Prosedur internal yang relevan:**\n* Berdasarkan **SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence)**, tim kepatuhan diwajibkan mengumpulkan data uji tuntas yang mencakup identitas petani, bukti kepemilikan atau penguasaan lahan, serta data geolokasi kebun sebelum lot dapat diekspor [SOP-03_uji_tuntas-000].\n* Data tersebut kemudian disusun menjadi pernyataan uji tuntas yang diverifikasi kelengkapannya sebelum dikirim, dan seluruh salinannya wajib disimpan minimal selama lima tahun [SOP-03_uji_tuntas-000].\n\nSumber:\n- [SOP-03_uji_tuntas-000] SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence) (SOP, berkas SOP-03_uji_tuntas.txt, skor kemiripan 0.50)\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot"
+    }
+  ],
+  "answer": "Lot **LOT-2026-0010** saat ini berstatus **INCOMPLETE** dengan persentase kelengkapan sebesar 89% [tool:validate_lot]. \n\n**Masalah yang ditemukan:**\n* Dokumen wajib untuk slot **Bukti hak penggunaan lahan** (misalnya STDB atau sertifikat lahan / `legality_land`) belum ditemukan [tool:validate_lot].\n\n**Prosedur internal yang relevan:**\n* Berdasarkan **SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence)**, tim kepatuhan diwajibkan mengumpulkan data uji tuntas yang mencakup identitas petani, bukti kepemilikan atau penguasaan lahan, serta data geolokasi kebun sebelum lot dapat diekspor [SOP-03_uji_tuntas-000].\n* Data tersebut kemudian disusun menjadi pernyataan uji tuntas yang diverifikasi kelengkapannya sebelum dikirim, dan seluruh salinannya wajib disimpan minimal selama lima tahun [SOP-03_uji_tuntas-000].\n\nSumber:\n- [SOP-03_uji_tuntas-000] SOP-03 Pengumpulan Data Uji Tuntas (Due Diligence) (SOP, berkas SOP-03_uji_tuntas.txt, skor kemiripan 0.50)\n- [tool:validate_lot] hasil pemanggilan alat MCP validate_lot",
+  "summary": {
+    "id": "S3",
+    "title": "Multi-langkah: MCP lalu RAG",
+    "stop_reason": "final",
+    "llm_steps": 4,
+    "tool_calls": [
+      "validate_lot",
+      "search_knowledge_base",
+      "search_knowledge_base"
+    ],
+    "citations": [
+      "SOP-03_uji_tuntas-000",
+      "tool:validate_lot"
+    ],
+    "grounding_problems": [],
+    "checks": {
+      "required_tools_used": true,
+      "no_unneeded_tools": true,
+      "no_duplicate_calls": true,
+      "grounding_ok": true,
+      "finished_normally": true,
+      "refusal_ok": true
+    },
+    "passed": true,
+    "judge": {
+      "supported": true,
+      "unsupported_claims": []
+    }
+  }
+}
