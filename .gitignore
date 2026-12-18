@@ -40,3 +40,6 @@ Thumbs.db
 
 # M3 vector index (dibangun ulang dengan src/ingest.py)
 data/chroma_db/
+
+# M5: log permintaan/umpan balik dan transkrip ekspor (berisi aktivitas pengguna; jangan di-commit)
+logs/
