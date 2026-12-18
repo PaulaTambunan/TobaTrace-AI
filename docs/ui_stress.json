@@ -1,0 +1,88 @@
+{
+  "mode": "DEMO: LLM aturan tanpa latensi; angka = overhead aplikasi",
+  "python": "3.11.9",
+  "platform": "win32",
+  "cold_start_s": 5.85,
+  "A_sequential": {
+    "n": 200,
+    "exceptions": 0,
+    "no_final": 0,
+    "grounded_pct": 100.0,
+    "first_step_ms": {
+      "p50": 5.7,
+      "p95": 8.3
+    },
+    "total_ms": {
+      "p50": 12.5,
+      "p95": 20.8,
+      "max": 151
+    }
+  },
+  "B_concurrent": {
+    "sessions": 100,
+    "exceptions": 0,
+    "no_final": 0,
+    "grounded_pct": 100.0,
+    "wall_s": 0.84,
+    "total_ms": {
+      "p50": 395.4,
+      "p95": 812.5,
+      "max": 840
+    }
+  },
+  "event_loop_lag_ms": {
+    "p50": 0.2,
+    "p99": 4.9,
+    "max": 70.6,
+    "samples": 6153
+  },
+  "C_adversarial": {
+    "cases": 19,
+    "exceptions": [],
+    "controlled_end": 19,
+    "rejected_input": [
+      "kosong",
+      "newline_banjir",
+      "null",
+      "sangat_panjang_100kb",
+      "spasi",
+      "terlalu_panjang"
+    ],
+    "answered": [
+      "arab_rtl",
+      "ctrl_campur",
+      "emoji",
+      "huruf_besar",
+      "injeksi_prompt",
+      "jndi",
+      "lot_tak_ada",
+      "lot_unicode",
+      "markdown_jahat",
+      "path",
+      "sql",
+      "xss_img",
+      "xss_script"
+    ]
+  },
+  "D_faults": {
+    "mcp_killed": "dilewati (hanya Linux)",
+    "llm_quota_429": {
+      "friendly_final": true,
+      "no_exception": true
+    },
+    "llm_hang_timeout": {
+      "code": "TIMEOUT",
+      "ms": 4850
+    }
+  },
+  "E_memory": {
+    "requests": 300,
+    "sessions_cap": 100,
+    "sessions_now": 100,
+    "rss_mb_before": null,
+    "rss_mb_after": null
+  },
+  "totals": {
+    "unhandled_exceptions": 0
+  }
+}

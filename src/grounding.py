@@ -24,8 +24,10 @@ REFUSAL_TEMPLATE = (
     "kepatuhan EUDR, atau status dokumen sebuah lot."
 )
 REFUSAL_MARKERS = (
-    "tidak ditemukan", "tidak tersedia", "di luar cakupan", "tidak dapat menjawab",
-    "tidak bisa menjawab", "tidak memiliki informasi",
+    "tidak ditemukan", "tidak tersedia", "di luar cakupan", "di luar domain",
+    "di luar lingkup", "bukan kewenangan", "tidak berwenang", "tidak dapat menjawab",
+    "tidak bisa menjawab", "tidak memiliki informasi", "hanya menangani",
+    "hanya dapat membantu",
 )
 
 _BRACKET_RE = re.compile(r"\[([^\[\]]+)\]")
@@ -143,10 +145,26 @@ def corrective_message(rep: GroundingReport) -> str:
 
 
 def strip_invalid_citations(answer: str, rep: GroundingReport) -> str:
-    """Hapus sitasi yang tidak terverifikasi (dipakai bila koreksi diri gagal)."""
-    for bad in rep.invalid_citations:
-        answer = re.sub(r"\s*\[[^\[\]]*" + re.escape(bad) + r"[^\[\]]*\]", "", answer)
-    return answer
+    """Hapus sitasi yang tidak terverifikasi (dipakai bila koreksi diri gagal).
+
+    Bila satu kurung siku berisi gabungan sitasi valid dan tidak valid, hanya ID
+    yang tidak valid yang dibuang agar sitasi valid tetap dipertahankan.
+    """
+    invalid = set(rep.invalid_citations)
+    if not invalid:
+        return answer
+
+    def _clean(m: re.Match) -> str:
+        parts = [tok.strip() for tok in re.split(r"[,;]", m.group(1)) if tok.strip()]
+        if not parts:
+            return m.group(0)
+        # Hanya ubah kurung siku yang mengandung minimal satu ID tidak valid
+        if not any(p in invalid for p in parts):
+            return m.group(0)
+        kept = [p for p in parts if p not in invalid]
+        return f" [{', '.join(kept)}]" if kept else ""
+
+    return re.sub(r"\s*\[([^\[\]]+)\]", _clean, answer)
 
 
 def format_sources(rep: GroundingReport, ev: Evidence) -> str:

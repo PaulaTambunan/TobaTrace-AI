@@ -253,3 +253,62 @@ uv run python -m src.db        # bangun ulang data/tobatrace.db dari CSV (jalank
 
 Tes `tests/test_db.py` memastikan hasil jalur SQL identik dengan jalur CSV dan cocok dengan label
 untuk 300 lot. Untuk data operasional, ganti `load_dataset_sql` dengan koneksi ke basis data mitra.
+
+
+## Milestone 5: Dashboard Web Interaktif (Gradio)
+
+Antarmuka web untuk agen M4. Staf bertanya dalam bahasa natural; layar memperlihatkan jawaban yang dialirkan,
+**jejak penalaran ReAct** langsung saat berjalan, **sumber terverifikasi** yang dapat dibuka, dan **status alat MCP**.
+
+```text
+Browser <-> Gradio (src/ui.py) <-> Backend (src/webapp.py) <-> ReActAgent (M4) <-> Gemini / DemoLLM
+                                        |-- RateLimitedLLM (src/llm_guard.py): batas kuota 12 panggilan/menit
+                                        |-- sesi multi-turn, pemulihan MCP otomatis, log, ekspor transkrip
+                                        '-- RAG (ChromaDB) + server MCP stdio (M4)
+```
+
+| Berkas | Fungsi |
+|---|---|
+| `app.py` | Peluncur: `python app.py` (mode otomatis), `--mode live/demo`, `--port`, `--rpm`, `--no-browser` |
+| `src/ui.py` | Tata letak, CSS responsif, penangan event streaming (Gradio 6) |
+| `src/webapp.py` | `Backend`, sesi, `ask_stream` (aliran event), render HTML aman, ekspor, log |
+| `src/llm_guard.py` | Pembatas laju (kuota Gemini), pengamat panggilan, klasifikasi galat ramah pengguna |
+| `src/offline.py` | `DemoLLM`: LLM berbasis aturan untuk latihan tanpa API (ditandai MODE DEMO) |
+| `benchmarks/ui_stress.py` | Uji beban, serentak, adversarial, injeksi kegagalan, memori |
+| `benchmarks/ui_e2e.py` | Uji end-to-end di browser nyata + tangkapan layar (`docs/ui_screenshots/`) |
+| `docs/demo_video_script.md` | Naskah video demo maksimal 3 menit |
+
+### Menjalankan
+```bash
+uv sync
+cp .env.example .env                    # isi GEMINI_API_KEY (Google AI Studio); Windows: copy .env.example .env
+uv run python src/ingest.py             # sekali saja: indeks ChromaDB (mengunduh model MiniLM)
+uv run python app.py                    # buka http://127.0.0.1:7860
+```
+* **Tanpa API key** (latihan atau cadangan saat demo): `uv run python app.py --mode demo`. Halaman memuat lencana **MODE DEMO**
+  dan jawaban disusun LLM aturan, bukan Gemini. Alat MCP, RAG, solver, dan verifikasi sitasi tetap nyata.
+* `--mode live` tanpa kunci atau indeks berhenti dengan pesan perbaikan (kode keluar 2). `--mode auto` (bawaan) memakai live
+  bila kunci ada, selain itu demo dengan peringatan jelas.
+* Kuota gratis Gemini 15 permintaan per menit: aplikasi membatasi diri ke 12 (`--rpm`) dan menampilkan "Menunggu kuota API".
+
+### Fitur utama
+Jawaban mengalir per beberapa kata (setelah lolos verifikasi sitasi) · penanda sitasi `[S1]` pada jawaban dapat diklik: kartu sumber terbuka dan tersorot ·
+accordion jejak Thought/Action/Observation ·
+kartu sumber `S1..` dan `T1..` dengan skor dan isi potongan · status alat dan kesehatan MCP · multi-turn ("lot tadi"),
+riwayat dipangkas 6 giliran · tombol Hentikan, Percakapan baru, Unduh transkrip · 👍/👎 tercatat di `logs/feedback.jsonl` ·
+antrean saat mengetik selagi jawaban mengalir · responsif hingga 390 px.
+
+### Pengujian
+```bash
+uv run pytest -q                         # seluruh tes, tanpa jaringan dan tanpa browser
+uv run python -m benchmarks.ui_stress    # stabilitas; menulis docs/ui_stress.json
+uv run python -m benchmarks.ui_stress --live --live-n 6      # latensi Gemini nyata (hemat kuota)
+uv pip install playwright && uv run playwright install chromium
+uv run python app.py --mode demo --no-browser &              # terminal lain; lalu:
+uv run python -m benchmarks.ui_e2e --url http://127.0.0.1:7860/ --out docs/ui_screenshots
+```
+
+### Keamanan dan privasi
+Semua teks dinamis di panel di-escape; gambar markdown dan HTML aktif pada dialog diblokir (anti-eksfiltrasi data); server
+alat MCP tidak menerima `GEMINI_API_KEY`; log hanya mencatat hash sesi dan panjang pertanyaan, bukan isinya; `logs/` ada di
+`.gitignore`. Pertanyaan dan hasil alat dikirim ke Gemini API pada mode live: pakai data sintetis kecuali ada izin data.

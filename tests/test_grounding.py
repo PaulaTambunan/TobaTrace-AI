@@ -72,4 +72,15 @@ def test_corrective_message_mentions_ids_and_refusal_markers():
     rep = check_grounding("Fakta [SOP-99_karangan-000].", _ev())
     assert "SOP-99_karangan-000" in corrective_message(rep)
     assert looks_like_refusal("Informasi tidak ditemukan di basis pengetahuan")
+    assert looks_like_refusal("Pertanyaan tersebut berada di luar domain saya.")
     assert not looks_like_refusal("Lot ditahan di gudang")
+
+
+def test_strip_mixed_bracket_keeps_valid_citation():
+    ev = _ev()
+    text = "Fakta [SOP-07_kebun_deforestasi-001, SOP-99_karangan-000]."
+    rep = check_grounding(text, ev)
+    cleaned = strip_invalid_citations(text, rep)
+    assert "SOP-07_kebun_deforestasi-001" in cleaned
+    assert "SOP-99_karangan-000" not in cleaned
+    assert check_grounding(cleaned, ev).ok
