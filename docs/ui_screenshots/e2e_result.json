@@ -1,0 +1,29 @@
+{
+  "url": "http://127.0.0.1:7874/",
+  "mode": "demo",
+  "checks": {
+    "header_dan_panel_tampil": true,
+    "sitasi_terverifikasi_tampil": true,
+    "ada_thought_action_observation": true,
+    "tombol_umpan_balik": true,
+    "sitasi_interaktif_membuka_kartu": true,
+    "konteks_multiturn_dipahami": true,
+    "antrean_saat_sibuk_tidak_hilang": true,
+    "xss_tidak_dieksekusi": true,
+    "transkrip_siap": true,
+    "mobile_tanpa_scroll_horizontal": true,
+    "tanpa_galat_halaman": true,
+    "tanpa_permintaan_http_gagal": true,
+    "hanya_host_aplikasi_sendiri": true
+  },
+  "first_step_s": 1.07,
+  "final_s": 2.62,
+  "n_trace_steps": 7,
+  "n_sources": 4,
+  "http_errors": [],
+  "page_errors": [],
+  "request_hosts": [
+    "127.0.0.1:7874"
+  ],
+  "passed": true
+}

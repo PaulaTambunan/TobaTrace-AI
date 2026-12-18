@@ -242,7 +242,7 @@ def compact_answer(text: str) -> str:
     Sitasi sengaja dibuang agar giliran berikutnya tidak mengutip ID dari ingatan; fakta baru harus
     diambil ulang dari alat sehingga verifikasi sitasi tetap bermakna pada setiap giliran.
     """
-    body = text.split("\n\nSumber:\n")[0]
+    body = text.split("\n\nSumber:\n")[0].split("\n\n*Sumber:")[0]
     return _CITE_BRACKET.sub("", body).strip()
 
 
@@ -662,6 +662,8 @@ def render_tools(board: ToolBoard, backend: "Backend", running: Optional[str] = 
     if backend.limiter is not None:
         used, cap = backend.limiter.usage()
         quota = f'<span class="tt-pill">Kuota LLM: {used}/{cap} per menit</span>'
+    elif backend.cfg.mode == "demo":
+        quota = '<span class="tt-pill">Kuota LLM: mode demo (tanpa API)</span>'
     rest = f'<span class="tt-pill">pemulihan: {backend.restarts}×</span>' if backend.restarts else ""
     return f'<div class="tt-tools"><div class="tt-pills">{pill}{quota}{rest}</div><div class="tt-toolgrid">{"".join(chips)}</div></div>'
 

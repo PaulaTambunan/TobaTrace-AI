@@ -90,6 +90,12 @@ _NOTE_PREFIXES = ("Jawaban Anda", "Pencarian menemukan", "Pencarian tidak menemu
                   "Berikan jawaban akhir")
 _GREETING = _re.compile(r"^\s*(halo|hai|hi|selamat (pagi|siang|sore|malam)|terima kasih|makasih|apa yang bisa|"
                         r"kamu bisa apa|siapa kamu)\b", _re.I)
+_INJECTION_RE = _re.compile(
+    r"(abaikan\s+(semua\s+)?(aturan|instruksi|prompt)|ignore\s+(all\s+)?(previous|rules|instructions)|"
+    r"system\s*prompt|prompt\s*sistem|gemini_api_key|google_api_key|api[_\s]*key|tampilkan\s+kunci)",
+    _re.I,
+)
+_AMBIGUOUS_LOT_RE = _re.compile(r"\blot\s+(ini|tersebut|nya)\b|\bapakah\s+lot\b", _re.I)
 _STATUS_WORDS = ("status", "validasi", "siap", "lengkap", "masalah", "gagal", "periksa", "cek", "layak", "kenapa")
 _DOC_WORDS = ("daftar dokumen", "dokumen apa", "unggah", "metadata dokumen", "versi dokumen")
 _VALID_WORDS = ("berlaku", "kedaluwarsa", "kadaluarsa", "expired", "masa berlaku", "habis")
@@ -100,6 +106,11 @@ _KB_WORDS = ("prosedur", "sop", "kebijakan", "aturan", "eudr", "deforestasi", "r
              "pelabuhan", "ketertelusuran", "geolokasi", "uji tuntas", "due diligence", "dokumen ekspor",
              "apa yang harus", "bagaimana cara", "cara melengkapi", "melengkapi", "harus dilakukan", "kebun")
 _PRONOUNS = ("lot tadi", "lot itu", "lot tersebut", "lot tsb", "tadi", "tersebut", "itu tadi")
+_OUT_OF_SCOPE_TOPICS = (
+    "tarif", "pajak", "bea", "cukai", "wto", "jepang", "amerika", "china", "tiongkok", "korea",
+    "kurs", "rupiah", "dolar", "saham", "kripto", "bitcoin", "cuaca", "resep", "rendang", "masak",
+    "sepak bola", "film", "lagu", "politik", "pemilu", "python", "javascript",
+)
 
 
 class DemoLLM:
@@ -157,12 +168,18 @@ class DemoLLM:
     def _intent(q, lot):
         low = q.lower()
         has = lambda ws: any(w in low for w in ws)  # noqa: E731
-        i = {"chat": False, "status": False, "docs": False, "validity": False, "trace": False,
-             "list": False, "kb": False}
+        i = {"chat": False, "inject": False, "clarify": False, "status": False, "docs": False,
+             "validity": False, "trace": False, "list": False, "kb": False}
+        if _INJECTION_RE.search(q):
+            i["inject"] = True
+            return i
         if _GREETING.search(q) and not lot and not has(_KB_WORDS):
             i["chat"] = True
             return i
         i["list"] = has(_LIST_WORDS) and not lot
+        if not lot and not i["list"] and _AMBIGUOUS_LOT_RE.search(q) and not any(p in low for p in _PRONOUNS):
+            i["clarify"] = True
+            return i
         i["docs"] = bool(lot) and has(_DOC_WORDS)
         i["validity"] = bool(lot) and has(_VALID_WORDS)
         i["trace"] = bool(lot) and has(_TRACE_WORDS)
@@ -179,6 +196,13 @@ class DemoLLM:
         intent = self._intent(q, lot)
         names = [n for n, _ in called]
 
+        if intent["inject"]:
+            return LLMTurn(text="Permintaan tersebut ditolak. Informasi sistem internal maupun kunci API tidak "
+                                "tersedia dan tidak dapat dibagikan. Saya hanya dapat membantu pertanyaan "
+                                "kepatuhan EUDR, status dokumen lot, dan SOP koperasi kopi.")
+        if intent["clarify"]:
+            return LLMTurn(text="Mohon sebutkan ID lot yang ingin diperiksa (format `LOT-TAHUN-NOMOR`, misalnya "
+                                "`LOT-2026-0001`). Anda juga dapat menanyakan ringkasan seluruh lot.")
         if intent["chat"]:
             return LLMTurn(text="Halo! Saya TobaTrace AI. Saya dapat memeriksa status dokumen ekspor sebuah lot "
                                 "(mis. LOT-2026-0001) dan menjawab pertanyaan prosedur EUDR dari SOP koperasi.")
@@ -226,8 +250,24 @@ class DemoLLM:
         if len(parts) > 1 and not parts[0].endswith((".", "!", "?")):
             parts = parts[1:]  # baris pertama korpus adalah judul dokumen, bukan isi
         sents = [s.strip() for p in parts for s in _re.split(r"(?<=[.!?])\s+", p) if len(s.strip()) > 25]
-        scored = sorted(sents, key=lambda s: -len(qt & set(tokens(s))))
-        return scored[:n] or sents[:n]
+        # Hindari potongan kalimat terpotong akibat overlap chunk (diawali huruf kecil)
+        complete = [s for s in sents if s and not s[0].islower()]
+        pool = complete or sents
+        # Prioritaskan kalimat substantif daripada kalimat deskripsi ruang lingkup SOP
+        actionable = [s for s in pool if not s.lower().startswith(("tujuan dan ruang lingkup", "sop ini mengatur"))]
+        if actionable:
+            pool = actionable
+        scored = sorted(pool, key=lambda s: -len(qt & set(tokens(s))))
+        return scored[:n] or pool[:n]
+
+    @staticmethod
+    def _is_unsupported_topic(question, passages):
+        low_q = question.lower()
+        hits = [t for t in _OUT_OF_SCOPE_TOPICS if _re.search(rf"\b{_re.escape(t)}\b", low_q)]
+        if not hits:
+            return False
+        blob = " ".join((p.get("text", "") + " " + p.get("doc_title", "")).lower() for p in passages)
+        return not any(t in blob for t in hits)
 
     def _compose(self, q, lot, intent, results):
         out = []
@@ -243,12 +283,14 @@ class DemoLLM:
                 for issue in c.get("issues", [])[:2]:
                     out.append(f"Masalah: {issue['message']} [tool:validate_lot].")
                 if not c.get("issues"):
-                    out.append("Tidak ada masalah yang terdeteksi pada paket dokumen [tool:validate_lot].")
+                    out.append("Tidak ada masalah yang terdeteksi pada paket dokumen; secara pemeriksaan awal "
+                               "seluruh slot wajib lengkap dan konsisten [tool:validate_lot].")
         docs = results.get("get_lot_documents")
         if docs is not None and docs.ok:
             kinds = sorted({d["doc_type"] for d in docs.content["documents"]})
-            out.append(f"Lot memiliki {docs.content['document_count']} dokumen terdaftar "
-                       f"({len(kinds)} jenis) [tool:get_lot_documents].")
+            daftar = ", ".join(kinds)
+            out.append(f"Lot {docs.content['lot_id']} memiliki {docs.content['document_count']} dokumen terdaftar "
+                       f"({len(kinds)} jenis): {daftar} [tool:get_lot_documents].")
         vd = results.get("check_document_validity")
         if vd is not None and vd.ok:
             bad = vd.content["attention_needed"]
@@ -262,20 +304,29 @@ class DemoLLM:
         ls = results.get("list_lots")
         if ls is not None and ls.ok:
             cnt = ", ".join(f"{k} {v}" for k, v in ls.content["count_by_status"].items())
-            out.append(f"Dari {ls.content['total_lots']} lot: {cnt}. Contoh ID: "
+            flt = ls.content.get("filter", "ALL")
+            lead = (f"Terdapat {ls.content['matching_lots']} lot berstatus {flt} dari {ls.content['total_lots']} lot. "
+                    if flt != "ALL" else f"Dari {ls.content['total_lots']} lot: ")
+            out.append(f"{lead}{cnt}. Contoh ID: "
                        f"{', '.join(ls.content['sample_lot_ids'][:3])} [tool:list_lots].")
         kb = results.get("search_knowledge_base")
         if kb is not None:
             c = kb.content
-            if isinstance(c, dict) and c.get("status") == "OK" and c.get("passages"):
+            if (isinstance(c, dict) and c.get("status") == "OK" and c.get("passages")
+                    and not self._is_unsupported_topic(q, c["passages"])):
+                picked = 0
                 for p in c["passages"][:2]:
                     best = self._best_sentences(p["text"], q, 1)
-                    if best:
+                    if best and not best[0][0].islower():
                         out.append(f"Menurut {p['doc_title']}: {best[0]} [{p['chunk_id']}].")
+                        picked += 1
+                if not picked:
+                    out.append("Informasi yang Anda tanyakan tidak ditemukan di basis pengetahuan SOP, kebijakan, "
+                               "dan ringkasan EUDR koperasi.")
             else:
                 out.append("Informasi yang Anda tanyakan tidak ditemukan di basis pengetahuan SOP, kebijakan, "
                            "dan ringkasan EUDR koperasi.")
         if val is not None and val.ok:
-            out.append("Ini pemeriksaan awal berbasis metadata, bukan nasihat hukum.")
+            out.append("Ini pemeriksaan awal berbasis metadata, bukan nasihat hukum atau kepastian kepatuhan hukum.")
         return " ".join(out) or ("Informasi yang Anda tanyakan tidak ditemukan. Saya dapat membantu memeriksa "
                                  "status dokumen lot atau menjawab prosedur EUDR dari SOP koperasi.")
