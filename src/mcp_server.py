@@ -280,4 +280,4 @@ def trace_document_dependency(
 
 
 if __name__ == "__main__":
-    mcp.run()  # transport stdio; jangan mencetak apa pun ke stdout
+    mcp.run(show_banner=False)  # transport stdio; jangan mencetak apa pun ke stdout
