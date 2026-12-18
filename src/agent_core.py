@@ -251,6 +251,26 @@ class AgentResult:
         return "\n".join(lines)
 
 
+class _Trace(list):
+    """Daftar jejak yang memanggil ``on_step`` setiap kali satu langkah ditambahkan.
+
+    Dipakai antarmuka web (Milestone 5) untuk menayangkan Thought/Action/Observation secara
+    langsung. Galat pada callback ditelan agar tampilan tidak dapat merusak agen.
+    """
+
+    def __init__(self, on_step: Optional[Callable[["TraceStep"], None]] = None) -> None:
+        super().__init__()
+        self._on_step = on_step
+
+    def append(self, item: "TraceStep") -> None:  # type: ignore[override]
+        super().append(item)
+        if self._on_step is not None:
+            try:
+                self._on_step(item)
+            except Exception:  # noqa: BLE001 - callback tampilan tidak boleh mematikan agen
+                pass
+
+
 def _clean_thought(text: str) -> str:
     """Buang awalan 'Thought:' (ditambahkan kembali oleh renderer transkrip)."""
     return re.sub(r"^\s*Thought:\s*", "", text, flags=re.I).strip()
@@ -285,9 +305,14 @@ class ReActAgent:
         self.max_guard_retries = max_guard_retries
         self.tool_timeout = tool_timeout
 
-    async def run(self, question: str, history: Optional[list[Message]] = None) -> AgentResult:
+    async def run(
+        self,
+        question: str,
+        history: Optional[list[Message]] = None,
+        on_step: Optional[Callable[[TraceStep], None]] = None,
+    ) -> AgentResult:
         messages = list(history or []) + [Message("user", question)]
-        trace: list[TraceStep] = []
+        trace: list[TraceStep] = _Trace(on_step)
         ev = Evidence()
         specs = self.toolbox.specs()
         seen: set[str] = set()
