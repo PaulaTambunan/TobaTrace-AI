@@ -15,7 +15,7 @@ Milestone 1 dan validasi paket dokumen ekspor per lot dari Milestone 2.
 | M2 (W04) | Selesai | Solver kendala dokumen EUDR berbasis CSP, dataset sintetis, tes, dan benchmark. |
 | M3 (W07) | Selesai | Knowledge base dan vector search (ChromaDB). |
 | M4 (W11) | Selesai | Pipeline AI agent: LLM Gemini, RAG, dan alat MCP. |
-| M5 (W13) | Belum dikerjakan | Antarmuka web interaktif (Gradio). |
+| M5 (W13) | Selesai | Antarmuka web interaktif (Gradio). |
 
 ## Cakupan validasi dokumen
 
